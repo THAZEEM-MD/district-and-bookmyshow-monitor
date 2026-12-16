@@ -117,8 +117,4 @@ Use `sv status "$PREFIX/var/service/<service-name>"` to check a worker and `sv d
 | [`seat_delivery.py`](seat_delivery.py), [`telegram_alerts.py`](telegram_alerts.py) | Alert queues, formatting, and Telegram delivery |
 | [`scripts/install_services.sh`](scripts/install_services.sh) | Installs the supervised Termux workers using the local checkout and the Python path you supply |
 
-## Terminal styling
-
-The terminal preview is inspired by [Fancy Git](https://github.com/diogocavilha/fancy-git), a shell prompt theme. The banner uses Space Grotesk for the title and JetBrains Mono for terminal labels, with system font fallbacks. No fonts or shell themes are required to run the monitor.
-
-Technology marks identify the tools used by the project. See the upstream artwork for [Scrapling](https://github.com/D4Vinci/Scrapling/blob/main/docs/assets/logo.png), [Termux](https://commons.wikimedia.org/wiki/File:Termux.svg), [Python](https://www.python.org/community/logos/), and [Telegram](https://telegram.org/press#telegram-logos).
+[Logo credits](docs/logos/README.md)
