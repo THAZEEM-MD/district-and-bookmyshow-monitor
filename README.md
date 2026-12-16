@@ -1,10 +1,12 @@
 # Palazzo IMAX Monitor
 
+![Palazzo IMAX Monitor terminal banner](docs/palazzo-header.svg)
+
 **District and BookMyShow alerts for PVR Palazzo, Chennai, from an Android phone.**
 
-`Termux` · `Ubuntu PRoot` · `Python` · `Scrapling` · `SQLite` · `Telegram`
+📱 **Android + Termux** · 🐍 **Python + Scrapling** · 🗃️ **SQLite history** · 🔔 **Telegram alerts**
 
-[How it works](#how-it-works) · [Set up on Android](#set-up-on-your-android-device) · [Run continuously](#run-continuously) · [Project layout](#project-layout)
+🎬 [How it works](#how-it-works) · 🛠️ [Set up on Android](#set-up-on-your-android-device) · ▶️ [Run continuously](#run-continuously) · 📂 [Project layout](#project-layout)
 
 ## How it works
 
@@ -12,8 +14,8 @@ Palazzo IMAX Monitor runs on Android under Termux. Ubuntu PRoot hosts the Python
 
 | Platform | New showtimes | Reopened seats |
 | --- | --- | --- |
-| District | Reads the venue’s published dates and reports newly discovered IMAX sessions | Compares seat maps for upcoming sessions and queues qualifying releases for a separate sender |
-| BookMyShow | Scans the Palazzo listing and reports showtimes added since the baseline | Compares live seat maps with saved snapshots and sends qualifying releases |
+| 🟢 **District** | Reads the venue’s published dates and reports newly discovered IMAX sessions | Compares seat maps for upcoming sessions and queues qualifying releases for a separate sender |
+| 🔴 **BookMyShow** | Scans the Palazzo listing and reports showtimes added since the baseline | Compares live seat maps with saved snapshots and sends qualifying releases |
 
 ```mermaid
 flowchart LR
@@ -115,4 +117,4 @@ Use `sv status "$PREFIX/var/service/<service-name>"` to check a worker and `sv d
 
 ## Terminal styling
 
-The terminal preview is inspired by [Fancy Git](https://github.com/diogocavilha/fancy-git), a shell prompt theme. Fancy Git is optional and separate from the monitor’s dependencies.
+The terminal preview is inspired by [Fancy Git](https://github.com/diogocavilha/fancy-git), a shell prompt theme. The banner uses Space Grotesk for the title and JetBrains Mono for terminal labels, with system font fallbacks. No fonts or shell themes are required to run the monitor.

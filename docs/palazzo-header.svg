@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="320" viewBox="0 0 1120 320" role="img" aria-labelledby="title desc">
+  <title id="title">Palazzo IMAX Monitor</title>
+  <desc id="desc">District and BookMyShow showtime and seat alerts, running on Android with Termux.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#111526"/>
+      <stop offset="1" stop-color="#25183e"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1118" height="318" rx="25" fill="url(#background)" stroke="#635388" stroke-width="2"/>
+  <path d="M27 53h1066" stroke="#423757"/>
+  <circle cx="35" cy="29" r="5" fill="#fbbf9d"/>
+  <circle cx="52" cy="29" r="5" fill="#f4d98c"/>
+  <circle cx="69" cy="29" r="5" fill="#a7ebc1"/>
+  <text x="92" y="34" fill="#c6b8df" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">palazzo / termux</text>
+  <text x="60" y="144" fill="#fff8ff" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif" font-size="62" font-weight="750" letter-spacing="-2">Palazzo IMAX Monitor</text>
+  <text x="62" y="191" fill="#e2d8f4" font-family="'Segoe UI', Arial, sans-serif" font-size="26">New showtimes and reopened seats, straight to Telegram.</text>
+  <g font-family="'JetBrains Mono', Consolas, monospace" font-size="16" font-weight="700">
+    <rect x="62" y="230" width="107" height="36" rx="9" fill="#1b564c"/>
+    <text x="79" y="254" fill="#c5ffed">DISTRICT</text>
+    <rect x="181" y="230" width="139" height="36" rx="9" fill="#722d4c"/>
+    <text x="196" y="254" fill="#ffe4ed">BOOKMYSHOW</text>
+    <rect x="332" y="230" width="99" height="36" rx="9" fill="#493978"/>
+    <text x="348" y="254" fill="#f0e5ff">TERMUX</text>
+    <rect x="443" y="230" width="136" height="36" rx="9" fill="#335174"/>
+    <text x="458" y="254" fill="#dfedff">SCRAPLING</text>
+  </g>
+  <g fill="#8e6ed5" opacity="0.42">
+    <rect x="972" y="230" width="15" height="15" rx="3"/>
+    <rect x="993" y="230" width="15" height="15" rx="3"/>
+    <rect x="1014" y="230" width="15" height="15" rx="3"/>
+    <rect x="1035" y="230" width="15" height="15" rx="3"/>
+    <rect x="972" y="251" width="15" height="15" rx="3"/>
+    <rect x="993" y="251" width="15" height="15" rx="3"/>
+    <rect x="1014" y="251" width="15" height="15" rx="3" fill="#a7ebc1" opacity="1"/>
+    <rect x="1035" y="251" width="15" height="15" rx="3"/>
+  </g>
+</svg>
