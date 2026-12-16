@@ -1,6 +1,6 @@
-# BMS and District Monitor
+# District and BookMyShow Monitor
 
-![BMS and District Monitor terminal banner](docs/palazzo-header.svg)
+![District and BookMyShow Monitor terminal banner](docs/palazzo-header.svg)
 
 **District and BookMyShow alerts for PVR Palazzo, Chennai, from an Android phone.**
 
@@ -12,7 +12,7 @@
 
 ## How it works
 
-BMS and District Monitor runs on Android under Termux. Ubuntu PRoot hosts the Python workers, and Scrapling fetches showtimes and seat availability for PVR Palazzo at Nexus Vijaya Mall. Each platform has its own SQLite history, so either can surface a new show or a seat change independently.
+District and BookMyShow Monitor runs on Android under Termux. Ubuntu PRoot hosts the Python workers, and Scrapling fetches showtimes and seat availability for PVR Palazzo at Nexus Vijaya Mall. Each platform has its own SQLite history, so either can surface a new show or a seat change independently.
 
 | Platform | New showtimes | Reopened seats |
 | --- | --- | --- |

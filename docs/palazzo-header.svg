@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="320" viewBox="0 0 1120 320" role="img" aria-labelledby="title desc">
-  <title id="title">BMS and District Monitor</title>
+  <title id="title">District and BookMyShow Monitor</title>
   <desc id="desc">District and BookMyShow showtime and seat alerts, running on Android with Termux.</desc>
   <defs>
     <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
@@ -13,7 +13,7 @@
   <circle cx="52" cy="29" r="5" fill="#f4d98c"/>
   <circle cx="69" cy="29" r="5" fill="#a7ebc1"/>
   <text x="92" y="34" fill="#c6b8df" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">palazzo / termux</text>
-  <text x="60" y="144" fill="#fff8ff" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif" font-size="62" font-weight="750" letter-spacing="-2">BMS and District Monitor</text>
+  <text x="60" y="144" fill="#fff8ff" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif" font-size="54" font-weight="750" letter-spacing="-2">District and BookMyShow Monitor</text>
   <text x="62" y="191" fill="#e2d8f4" font-family="'Segoe UI', Arial, sans-serif" font-size="26">New showtimes and reopened seats, straight to Telegram.</text>
   <g font-family="'JetBrains Mono', Consolas, monospace" font-size="16" font-weight="700">
     <rect x="62" y="230" width="107" height="36" rx="9" fill="#1b564c"/>
