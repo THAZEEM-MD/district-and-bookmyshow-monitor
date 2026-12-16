@@ -4,15 +4,9 @@
 
 **District and BookMyShow alerts for PVR Palazzo, Chennai, from an Android phone.**
 
-<p>
-  <a href="https://github.com/D4Vinci/Scrapling"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/docs/assets/logo.png" height="32" alt="Scrapling logo" /> <strong>Scrapling</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://termux.dev/en/"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/Termux.svg" height="32" alt="Termux logo" /> <strong>Termux</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://www.python.org/"><img src="https://s3.dualstack.us-east-2.amazonaws.com/pythondotorg-assets/media/community/logos/python-logo-only.png" height="32" alt="Python logo" /> <strong>Python</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://telegram.org/"><img src="https://telegram.org/img/t_logo.svg" height="32" alt="Telegram logo" /> <strong>Telegram</strong></a>
-</p>
+| [![Scrapling logo](docs/logos/scrapling.png)](https://github.com/D4Vinci/Scrapling) | [![Termux logo](docs/logos/termux.svg)](https://termux.dev/en/) | [![Python logo](docs/logos/python.png)](https://www.python.org/) | [![Telegram logo](docs/logos/telegram.svg)](https://telegram.org/) |
+| :---: | :---: | :---: | :---: |
+| **Scrapling** | **Termux** | **Python** | **Telegram** |
 
 🎬 [How it works](#how-it-works) · 🛠️ [Set up on Android](#set-up-on-your-android-device) · ▶️ [Run continuously](#run-continuously) · 📂 [Project layout](#project-layout)
 
@@ -126,3 +120,5 @@ Use `sv status "$PREFIX/var/service/<service-name>"` to check a worker and `sv d
 ## Terminal styling
 
 The terminal preview is inspired by [Fancy Git](https://github.com/diogocavilha/fancy-git), a shell prompt theme. The banner uses Space Grotesk for the title and JetBrains Mono for terminal labels, with system font fallbacks. No fonts or shell themes are required to run the monitor.
+
+Technology marks identify the tools used by the project. See the upstream artwork for [Scrapling](https://github.com/D4Vinci/Scrapling/blob/main/docs/assets/logo.png), [Termux](https://commons.wikimedia.org/wiki/File:Termux.svg), [Python](https://www.python.org/community/logos/), and [Telegram](https://telegram.org/press#telegram-logos).
