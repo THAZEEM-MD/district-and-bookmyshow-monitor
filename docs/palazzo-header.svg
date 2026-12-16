@@ -12,7 +12,7 @@
   <circle cx="35" cy="29" r="5" fill="#fbbf9d"/>
   <circle cx="52" cy="29" r="5" fill="#f4d98c"/>
   <circle cx="69" cy="29" r="5" fill="#a7ebc1"/>
-  <text x="92" y="34" fill="#c6b8df" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">palazzo / termux</text>
+  <text x="92" y="34" fill="#c6b8df" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">monitor / termux</text>
   <text x="60" y="144" fill="#fff8ff" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif" font-size="54" font-weight="750" letter-spacing="-2">District and BookMyShow Monitor</text>
   <text x="62" y="191" fill="#e2d8f4" font-family="'Segoe UI', Arial, sans-serif" font-size="26">New showtimes and reopened seats, straight to Telegram.</text>
   <g font-family="'JetBrains Mono', Consolas, monospace" font-size="16" font-weight="700">

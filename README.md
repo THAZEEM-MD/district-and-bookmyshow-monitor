@@ -2,7 +2,7 @@
 
 ![District and BookMyShow Monitor terminal banner](docs/palazzo-header.svg)
 
-**District and BookMyShow alerts for PVR Palazzo, Chennai, from an Android phone.**
+**District and BookMyShow showtime and seat alerts from an Android phone.**
 
 | [![Scrapling logo](docs/logos/scrapling.png)](https://github.com/D4Vinci/Scrapling) | [![Termux logo](docs/logos/termux.svg)](https://termux.dev/en/) | [![Python logo](docs/logos/python.png)](https://www.python.org/) | [![Telegram logo](docs/logos/telegram.svg)](https://telegram.org/) |
 | :---: | :---: | :---: | :---: |
@@ -12,12 +12,12 @@
 
 ## How it works
 
-District and BookMyShow Monitor runs on Android under Termux. Ubuntu PRoot hosts the Python workers, and Scrapling fetches showtimes and seat availability for PVR Palazzo at Nexus Vijaya Mall. Each platform has its own SQLite history, so either can surface a new show or a seat change independently.
+District and BookMyShow Monitor runs on Android under Termux. Ubuntu PRoot hosts the Python workers, and Scrapling fetches IMAX showtimes and seat availability. Each platform has its own SQLite history, so either can surface a new show or a seat change independently.
 
 | Platform | New showtimes | Reopened seats |
 | --- | --- | --- |
 | 🟢 **District** | Reads the venue’s published dates and reports newly discovered IMAX sessions | Compares seat maps for upcoming sessions and queues qualifying releases for a separate sender |
-| 🔴 **BookMyShow** | Scans the Palazzo listing and reports showtimes added since the baseline | Compares live seat maps with saved snapshots and sends qualifying releases |
+| 🔴 **BookMyShow** | Scans cinema listings and reports showtimes added since the baseline | Compares live seat maps with saved snapshots and sends qualifying releases |
 
 ```mermaid
 flowchart LR
@@ -38,7 +38,7 @@ The first readable seat map establishes a silent baseline. Failed reads preserve
 The following excerpt shows the shape of a healthy run. Counts vary with the venue schedule.
 
 ```text
-palazzo  ›  termux / ubuntu
+monitor  ›  termux / ubuntu
 ───────────────────────────────────────────────────────
 DISTRICT     listings   5 dates       0 failures
 DISTRICT     seats      20 maps       0 failures
