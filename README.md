@@ -12,7 +12,7 @@
 
 ## How it works
 
-District and BookMyShow Monitor runs on Android under Termux. Ubuntu PRoot hosts the Python workers, and Scrapling fetches IMAX showtimes and seat availability. Each platform has its own SQLite history, so either can surface a new show or a seat change independently.
+District and BookMyShow Monitor runs on an unrooted Android phone using Termux. Termux’s `proot-distro` tool runs the Ubuntu environment for the Python workers without Android root access, a jailbreak, or an unlocked bootloader. Scrapling fetches IMAX showtimes and seat availability. Each platform has its own SQLite history, so either can surface a new show or a seat change independently.
 
 | Platform | New showtimes | Reopened seats |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ District and BookMyShow Monitor runs on Android under Termux. Ubuntu PRoot hosts
 ```mermaid
 flowchart LR
     subgraph Phone["Android · Termux"]
-        subgraph Ubuntu["Ubuntu PRoot · Python + Scrapling"]
+        subgraph Ubuntu["Ubuntu in Termux · Python + Scrapling"]
             D[District listings and seats] --> DS[(District SQLite state)]
             B[BookMyShow listings and seats] --> BS[(BookMyShow SQLite state)]
         end
@@ -49,7 +49,7 @@ BOOKMYSHOW   seats      20 maps       0 failures
 
 ## Set up on your Android device
 
-Install Termux, then install Git, PRoot and the Termux service manager. The monitor runs inside an Ubuntu PRoot environment with Python 3.12 and Scrapling.
+Install Termux, then install Git, `proot-distro`, and the Termux service manager. The Ubuntu environment provides Python 3.12 and runs entirely within Termux on standard Android.
 
 ```sh
 pkg install git proot-distro termux-services
@@ -88,7 +88,7 @@ python bms_palazzo_seats.py --dry-run
 
 ## Run continuously
 
-Return to Termux and stay in the checkout. Start the Termux service manager if it is not already running. Set `PALAZZO_PYTHON` to the absolute interpreter path reported **inside Ubuntu** above, then run the installer. For a different PRoot distro alias, set `PALAZZO_DISTRO` as well.
+Return to Termux and stay in the checkout. Start the Termux service manager if it is not already running. Set `PALAZZO_PYTHON` to the absolute interpreter path reported **inside Ubuntu** above, then run the installer. If you installed Ubuntu under a different `proot-distro` alias, set `PALAZZO_DISTRO` as well.
 
 ```sh
 service-daemon start
