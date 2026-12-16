@@ -4,7 +4,15 @@
 
 **District and BookMyShow alerts for PVR Palazzo, Chennai, from an Android phone.**
 
-📱 **Android + Termux** · 🐍 **Python + Scrapling** · 🗃️ **SQLite history** · 🔔 **Telegram alerts**
+<p>
+  <a href="https://github.com/D4Vinci/Scrapling"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/docs/assets/logo.png" height="32" alt="Scrapling logo" /> <strong>Scrapling</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://termux.dev/en/"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/Termux.svg" height="32" alt="Termux logo" /> <strong>Termux</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://www.python.org/"><img src="https://s3.dualstack.us-east-2.amazonaws.com/pythondotorg-assets/media/community/logos/python-logo-only.png" height="32" alt="Python logo" /> <strong>Python</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://telegram.org/"><img src="https://telegram.org/img/t_logo.svg" height="32" alt="Telegram logo" /> <strong>Telegram</strong></a>
+</p>
 
 🎬 [How it works](#how-it-works) · 🛠️ [Set up on Android](#set-up-on-your-android-device) · ▶️ [Run continuously](#run-continuously) · 📂 [Project layout](#project-layout)
 
