@@ -2,40 +2,45 @@
 
 ![District and BookMyShow Monitor terminal banner](docs/palazzo-header.svg)
 
-**District and BookMyShow showtime and seat alerts from an Android phone.**
+**Read-only District and BookMyShow IMAX showtime and seat-reopening alerts from an unrooted Android phone.**
 
 | [![Scrapling logo](docs/logos/scrapling.png)](https://github.com/D4Vinci/Scrapling) | [![Termux logo](docs/logos/termux.svg)](https://termux.dev/en/) | [![Python logo](docs/logos/python.png)](https://www.python.org/) | [![Telegram logo](docs/logos/telegram.svg)](https://telegram.org/) |
 | :---: | :---: | :---: | :---: |
 | **Scrapling** | **Termux** | **Python** | **Telegram** |
 
-🎬 [How it works](#how-it-works) · 🛠️ [Set up on Android](#set-up-on-your-android-device) · ▶️ [Run continuously](#run-continuously) · 📂 [Project layout](#project-layout)
+🎬 [How it works](#how-it-works) · 🛠️ [Setup](#set-up-on-your-android-device) · ▶️ [Run continuously](#run-continuously) · 🔄 [Updating](#updating) · 🧪 [Development](#development-and-testing) · 📂 [Project layout](#project-layout)
 
 ## How it works
 
-District and BookMyShow Monitor runs on an unrooted Android phone using Termux. Termux’s `proot-distro` tool runs the Ubuntu environment for the Python workers without Android root access, a jailbreak, or an unlocked bootloader. Scrapling fetches IMAX showtimes and seat availability. Each platform has its own SQLite history, so either can surface a new show or a seat change independently.
+District and BookMyShow Monitor runs on an unrooted Android phone using **Termux** and `proot-distro` (Ubuntu) — no root access, jailbreak, or unlocked bootloader required. **Scrapling** fetches IMAX showtimes and seat availability, and each platform maintains its own SQLite state so either can surface a new show or seat release independently.
 
 | Platform | New showtimes | Reopened seats |
 | --- | --- | --- |
-| 🟢 **District** | Reads the venue’s published dates and reports newly discovered IMAX sessions | Compares seat maps for upcoming sessions and queues qualifying releases for a separate sender |
-| 🔴 **BookMyShow** | Scans cinema listings and reports showtimes added since the baseline | Compares live seat maps with saved snapshots and sends qualifying releases |
+| 🟢 **District** | Polls the venue's published dates and indexes upcoming IMAX sessions | Compares live seat maps across 4 workers and queues qualifying releases for a dedicated sender |
+| 🔴 **BookMyShow** | Scans cinema listings and alerts on showtimes added since the baseline | Compares live seat maps against saved snapshots and delivers qualifying releases |
 
 ```mermaid
 flowchart LR
     subgraph Phone["Android · Termux"]
-        subgraph Ubuntu["Ubuntu in Termux · Python + Scrapling"]
-            D[District listings and seats] --> DS[(District SQLite state)]
-            B[BookMyShow listings and seats] --> BS[(BookMyShow SQLite state)]
+        subgraph Ubuntu["Ubuntu PRoot · Python + Scrapling"]
+            D[District listings & seats] --> DS[(District SQLite state)]
+            B[BookMyShow listings & seats] --> BS[(BookMyShow SQLite state)]
         end
     end
-    DS --> T[Telegram alerts]
+    DS --> SD[Seat delivery worker] --> T[Telegram alerts]
     BS --> T
 ```
 
-The first readable seat map establishes a silent baseline. Failed reads preserve the last good snapshot. All workers perform read-only monitoring.
+### Reliability & safety
+
+- **Read-only monitoring**: Workers never select, hold, or book seats.
+- **Noise prevention**: The first readable seat map sets a silent baseline, and `fixed_initial` tracking prevents re-alerting on seats that were already open.
+- **Resilient state**: Failed reads preserve the last good snapshot, and SQLite outboxes retain unsent Telegram alerts across retries.
+- **Network guards**: Process-isolated request deadlines and shared SQLite DNS/connectivity circuit breakers pause polling during outages and probe before resuming.
 
 ### Terminal preview
 
-The following excerpt shows the shape of a healthy run. Counts vary with the venue schedule.
+Example output from a healthy run (counts vary with the venue schedule):
 
 ```text
 monitor  ›  termux / ubuntu
@@ -49,14 +54,18 @@ BOOKMYSHOW   seats      20 maps       0 failures
 
 ## Set up on your Android device
 
-Install Termux, then install Git, `proot-distro`, and the Termux service manager. The Ubuntu environment provides Python 3.12 and runs entirely within Termux on standard Android.
+### 1. Install Termux prerequisites
+
+Install Git, `proot-distro`, and the Termux service manager, then install Ubuntu:
 
 ```sh
 pkg install git proot-distro termux-services
 proot-distro install ubuntu
 ```
 
-Clone this repository from GitHub in Termux. From the checkout, create your private configuration, then open Ubuntu with the checkout mounted at `/app`.
+### 2. Configure Telegram credentials
+
+Clone this repository in Termux, create your private `.env` file, and enter Ubuntu with the repo mounted at `/app`:
 
 ```sh
 umask 077
@@ -65,9 +74,11 @@ cp .env.example .env
 proot-distro login --bind "$PWD:/app" ubuntu
 ```
 
-Use your own BotFather token and chat ID. For a group or channel, grant the bot permission to post. For a private chat, start the bot there first.
+Use your own BotFather token and chat ID. For a group or channel, grant the bot permission to post; for a private chat, start the bot there first.
 
-Inside Ubuntu, install dependencies in a virtual environment on the Ubuntu filesystem.
+### 3. Install Python dependencies (inside Ubuntu)
+
+Create a virtual environment on the Ubuntu filesystem and note the interpreter path:
 
 ```sh
 apt-get update
@@ -79,7 +90,9 @@ python -m pip install -r requirements.txt
 command -v python
 ```
 
-Run a BookMyShow verification without sending alerts or changing the live baselines.
+### 4. Verify with a dry run
+
+Test BookMyShow discovery and seat parsing in memory without sending Telegram alerts or modifying live baselines:
 
 ```sh
 python bms_palazzo_listings.py --dry-run
@@ -88,7 +101,7 @@ python bms_palazzo_seats.py --dry-run
 
 ## Run continuously
 
-Return to Termux and stay in the checkout. Start the Termux service manager if it is not already running. Set `PALAZZO_PYTHON` to the absolute interpreter path reported **inside Ubuntu** above, then run the installer. If you installed Ubuntu under a different `proot-distro` alias, set `PALAZZO_DISTRO` as well.
+Exit Ubuntu back to Termux (staying in the repository directory), start the service daemon, set `PALAZZO_PYTHON` to the absolute Python path reported inside Ubuntu, and run the installer. Set `PALAZZO_DISTRO` as well if you installed Ubuntu under a custom `proot-distro` alias.
 
 ```sh
 service-daemon start
@@ -98,23 +111,54 @@ bash scripts/install_services.sh
 
 | Service | Job | Log under `runtime/` |
 | --- | --- | --- |
-| `palazzo-district` | District new showtimes | `district.log` |
-| `palazzo-district-seats` | District seat changes | `district-seats.log` |
-| `palazzo-seat-delivery` | District seat alert delivery | `seat-delivery.log` |
+| `palazzo-district` | District showtime discovery | `district.log` |
+| `palazzo-district-seats` | District seat-map comparisons | `district-seats.log` |
+| `palazzo-seat-delivery` | Independent District seat alert sender | `seat-delivery.log` |
 | `palazzo-bms-listings` | BookMyShow new showtimes | `bms-palazzo-listings.log` |
-| `palazzo-bms-seats` | BookMyShow seat changes | `bms-palazzo-seats.log` |
+| `palazzo-bms-seats` | BookMyShow seat-map comparisons | `bms-palazzo-seats.log` |
 
-Use `sv status "$PREFIX/var/service/<service-name>"` to check a worker and `sv down "$PREFIX/var/service/<service-name>"` to stop it. Use `sv-disable <service-name>` to disable automatic startup. Keep `.env` and `runtime/` private. Android power management and provider access restrictions can interrupt polling. The workers preserve baselines on failed seat reads.
+Useful `termux-services` commands:
+
+```sh
+sv status "$PREFIX/var/service/<service-name>"
+sv restart "$PREFIX/var/service/<service-name>"
+sv down "$PREFIX/var/service/<service-name>"
+sv-disable <service-name>
+```
+
+Keep `.env` and `runtime/` private. Android power management and provider rate limits can interrupt polling; workers preserve baselines automatically on failed reads.
+
+## Updating
+
+To deploy updates on your Android device from Termux:
+
+```sh
+git pull origin main
+for svc in palazzo-district palazzo-district-seats palazzo-seat-delivery palazzo-bms-listings palazzo-bms-seats; do
+    sv restart "$PREFIX/var/service/$svc"
+done
+```
+
+## Development and testing
+
+Formatting and lint rules are defined in [`pyproject.toml`](pyproject.toml). Offline unit tests cover seat parsing, snapshot diffing, row/threshold policies, alert formatting, circuit breakers, and daily cleanup:
+
+```sh
+ruff check .
+ruff format --check .
+pytest -v
+```
 
 ## Project layout
 
 | Files | Purpose |
 | --- | --- |
-| [`district_alerts.py`](district_alerts.py), [`district_seats.py`](district_seats.py) | District showtime discovery and seat comparisons |
+| [`district_alerts.py`](district_alerts.py), [`district_seats.py`](district_seats.py) | District showtime discovery and parallel seat comparisons |
 | [`bms_palazzo_listings.py`](bms_palazzo_listings.py), [`bms_palazzo_seats.py`](bms_palazzo_seats.py) | BookMyShow IMAX showtime and seat workers |
-| [`scrape_palazzo.py`](scrape_palazzo.py), [`district_transport.py`](district_transport.py) | BookMyShow parsing and District request handling |
-| [`seat_monitor.py`](seat_monitor.py), [`seat_policy.py`](seat_policy.py) | Snapshot comparison and seat alert rules |
-| [`seat_delivery.py`](seat_delivery.py), [`telegram_alerts.py`](telegram_alerts.py) | Alert queues, formatting, and Telegram delivery |
-| [`scripts/install_services.sh`](scripts/install_services.sh) | Installs the supervised Termux workers using the local checkout and the Python path you supply |
+| [`scrape_palazzo.py`](scrape_palazzo.py), [`district_transport.py`](district_transport.py), [`network_guard.py`](network_guard.py) | BookMyShow parsing, process-isolated District transport, and DNS circuit breakers |
+| [`seat_monitor.py`](seat_monitor.py), [`seat_policy.py`](seat_policy.py), [`seat_alert_format.py`](seat_alert_format.py) | Snapshot diffing, row/threshold policies, and compact seat-range HTML formatting |
+| [`seat_delivery.py`](seat_delivery.py), [`telegram_alerts.py`](telegram_alerts.py), [`bms_district_bridge.py`](bms_district_bridge.py) | Alert queues, Telegram delivery, and optional cross-platform verification bridge |
+| [`maintenance.py`](maintenance.py), [`scripts/install_services.sh`](scripts/install_services.sh) | Scoped 3-day cleanup and Termux `runit` service installer |
+| [`pyproject.toml`](pyproject.toml), [`tests/test_core.py`](tests/test_core.py) | Ruff lint/format configuration and offline unit test suite |
 
 [Logo credits](docs/logos/README.md)

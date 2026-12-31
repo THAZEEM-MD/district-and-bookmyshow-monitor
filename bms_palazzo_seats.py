@@ -1,4 +1,5 @@
 """Standalone BookMyShow Palazzo IMAX seat-release watcher."""
+
 import argparse
 import fcntl
 import logging
@@ -13,13 +14,21 @@ from scrapling.fetchers import Fetcher
 from network_guard import DNSPaused
 from scrape_palazzo import BASE, extract
 from seat_monitor import SeatCheckError, deliver_alerts, fetch_seats, init_db, save_snapshot
-from telegram_alerts import BMS_NETWORK, IST, ROOT, VENUES, WeeklyLogHandler, config, identity, matches_venue_filter
-
+from telegram_alerts import (
+    BMS_NETWORK,
+    IST,
+    ROOT,
+    VENUES,
+    WeeklyLogHandler,
+    config,
+    identity,
+    matches_venue_filter,
+)
 
 INTERVAL = 60
 BLOCK_PAUSE = 300
 VENUE = next(venue for venue in VENUES if venue['code'] == 'PVPZ')
-LISTINGS = f"{BASE}/cinemas/chennai/{VENUE['slug']}/buytickets/PVPZ"
+LISTINGS = f'{BASE}/cinemas/chennai/{VENUE["slug"]}/buytickets/PVPZ'
 DATE_LINK = re.compile(r'/PVPZ/(\d{8})/?$', re.IGNORECASE)
 
 
@@ -60,10 +69,19 @@ def discover(now, extra_dates):
         for row in extract(page, venue_code='PVPZ'):
             if not row.get('session_id') or not matches_venue_filter(row, VENUE):
                 continue
-            show = datetime.strptime(f"{day} {row['showtime']}", '%Y-%m-%d %I:%M %p').replace(tzinfo=IST)
+            show = datetime.strptime(f'{day} {row["showtime"]}', '%Y-%m-%d %I:%M %p').replace(
+                tzinfo=IST
+            )
             if show > now:
-                yield day, dict(row, venue_code='PVPZ', venue_label=VENUE['label'],
-                                booking_url=row.get('booking_url') or url)
+                yield (
+                    day,
+                    dict(
+                        row,
+                        venue_code='PVPZ',
+                        venue_label=VENUE['label'],
+                        booking_url=row.get('booking_url') or url,
+                    ),
+                )
 
 
 def scan(db, credentials, extra_dates):
@@ -87,7 +105,9 @@ def scan(db, credentials, extra_dates):
             logging.warning('Seat check failed session=%s %s', row['session_id'], error)
             continue
         scanned += 1
-        released, _ = save_snapshot(db, key, str(day), row, seats, fixed_initial=True, allowed_rows=None)
+        released, _ = save_snapshot(
+            db, key, str(day), row, seats, fixed_initial=True, allowed_rows=None
+        )
         if credentials and released:
             deliver_alerts(db, *credentials, delivery)
     with db:
@@ -98,23 +118,35 @@ def scan(db, credentials, extra_dates):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--dry-run', action='store_true', help='Run one scan in memory with no Telegram delivery')
-    parser.add_argument('--date', action='append', type=date.fromisoformat, default=[],
-                        help='Include an additional date (YYYY-MM-DD); repeat as needed')
+    parser.add_argument(
+        '--dry-run', action='store_true', help='Run one scan in memory with no Telegram delivery'
+    )
+    parser.add_argument(
+        '--date',
+        action='append',
+        type=date.fromisoformat,
+        default=[],
+        help='Include an additional date (YYYY-MM-DD); repeat as needed',
+    )
     args = parser.parse_args()
     runtime = ROOT / 'runtime'
     runtime.mkdir(exist_ok=True)
-    logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s',
-                        handlers=[WeeklyLogHandler(runtime/'bms-palazzo-seats.log'), logging.StreamHandler()])
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s %(levelname)s %(message)s',
+        handlers=[WeeklyLogHandler(runtime / 'bms-palazzo-seats.log'), logging.StreamHandler()],
+    )
     credentials = None if args.dry_run else config()
     if credentials and not credentials[1]:
         parser.error('Set TELEGRAM_CHAT_ID before starting the watcher')
-    with (runtime/'bms-palazzo-seats.lock').open('a+b') as lock:
+    with (runtime / 'bms-palazzo-seats.lock').open('a+b') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             parser.error('A Palazzo BookMyShow watcher is already running')
-        with sqlite3.connect(':memory:' if args.dry_run else runtime/'bms-palazzo-seats.sqlite3') as db:
+        with sqlite3.connect(
+            ':memory:' if args.dry_run else runtime / 'bms-palazzo-seats.sqlite3'
+        ) as db:
             init_db(db)
             while True:
                 start = time.monotonic()

@@ -1,8 +1,9 @@
 """Compact Telegram HTML shared by seat-release alerts on both platforms."""
+
+import re
 from collections import defaultdict
 from datetime import datetime
 from html import escape
-import re
 
 
 def seat_ranges(labels):
@@ -22,7 +23,12 @@ def seat_ranges(labels):
             if number is not None and number == last + 1:
                 last = number
                 continue
-            groups.append((f'{row}{first}' if first == last else f'{row}{first}–{row}{last}', last-first+1))
+            groups.append(
+                (
+                    f'{row}{first}' if first == last else f'{row}{first}–{row}{last}',
+                    last - first + 1,
+                )
+            )
             first = last = number
     groups.extend((label, 1) for label in sorted(other))
     summary = ', '.join(label for label, _ in groups[:40])
@@ -31,7 +37,9 @@ def seat_ranges(labels):
 
 
 def seat_alert(row, day, labels, district=False):
-    venue = row.get('seat_venue_label') or ('PVR Sathyam' if row.get('venue_code') == 'PVSR' else 'PVR Palazzo')
+    venue = row.get('seat_venue_label') or (
+        'PVR Sathyam' if row.get('venue_code') == 'PVSR' else 'PVR Palazzo'
+    )
     screen = row.get('screen') or ('SATHYAM' if row.get('venue_code') == 'PVSR' else 'IMAX')
     # Match the reference's concise IMAX venue label, keeping other auditorium
     # names intact (notably Sathyam's exact main screen).
@@ -40,10 +48,12 @@ def seat_alert(row, day, labels, district=False):
     date = datetime.strptime(str(day), '%Y-%m-%d')
     date_label = f'{date:%a}, {date.day} {date:%b %Y}'
     platform = '🟣 District' if district else '🔴 BookMyShow'
-    return (f'🎬 <b>{escape(row["movie"])}</b>\n'
-            f'📍 <b>{escape(venue)} ({escape(screen)})</b>\n\n'
-            f'🔔 <b>Seats now available</b>\n{platform}\n\n'
-            f'🗓 <b>{date_label}</b>\n'
-            f'🪑 {escape(seat_ranges(labels))}\n'
-            f'🕘 <code>{escape(row["showtime"])}</code> '
-            f'<a href="{escape(row["booking_url"], quote=True)}">Book</a>')
+    return (
+        f'🎬 <b>{escape(row["movie"])}</b>\n'
+        f'📍 <b>{escape(venue)} ({escape(screen)})</b>\n\n'
+        f'🔔 <b>Seats now available</b>\n{platform}\n\n'
+        f'🗓 <b>{date_label}</b>\n'
+        f'🪑 {escape(seat_ranges(labels))}\n'
+        f'🕘 <code>{escape(row["showtime"])}</code> '
+        f'<a href="{escape(row["booking_url"], quote=True)}">Book</a>'
+    )

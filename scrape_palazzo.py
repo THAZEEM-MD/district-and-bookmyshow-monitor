@@ -1,4 +1,5 @@
 """Fetch the public PVR Palazzo venue page with Scrapling and export listings."""
+
 import argparse
 import csv
 import json
@@ -43,27 +44,33 @@ def extract(page, venue_code='PVPZ'):
     # Locate each movie through its link and nearest ancestor with booking buttons.
     # Avoid generated CSS class names, which can change between deployments.
     for anchor in page.css('a[href*="/movies/chennai/"]'):
-        containers = anchor.xpath('ancestor::*[.//*[@role="button" and starts-with(@aria-label,"Book ")]][1]')
+        containers = anchor.xpath(
+            'ancestor::*[.//*[@role="button" and starts-with(@aria-label,"Book ")]][1]'
+        )
         if not containers:
             continue
         container = containers[0]
         title = anchor.get_all_text().strip()
         match = re.fullmatch(r'(.*?)\s+\(([^()]+)\)', title)
         language = container.css('a[href*="languages="]::text').get() or ''
-        formats = container.xpath('.//a[contains(@href,"languages=")]/following-sibling::span/text()').getall()
+        formats = container.xpath(
+            './/a[contains(@href,"languages=")]/following-sibling::span/text()'
+        ).getall()
         for button in container.css('[role="button"][aria-label^="Book "]'):
             time = button.attrib['aria-label'].removeprefix('Book ').strip()
             labels = [s.strip() for s in button.css('div[disabled]::text').getall() if s.strip()]
-            rows.append({
-                'movie': match[1] if match else title,
-                'certificate': match[2] if match else '',
-                'language': language,
-                'format': ' '.join(formats).strip(' ,'),
-                'showtime': time,
-                'labels': ', '.join(labels),
-                'availability_color': button.attrib.get('color', ''),
-                'movie_url': urljoin(BASE, anchor.attrib['href']),
-            })
+            rows.append(
+                {
+                    'movie': match[1] if match else title,
+                    'certificate': match[2] if match else '',
+                    'language': language,
+                    'format': ' '.join(formats).strip(' ,'),
+                    'showtime': time,
+                    'labels': ', '.join(labels),
+                    'availability_color': button.attrib.get('color', ''),
+                    'movie_url': urljoin(BASE, anchor.attrib['href']),
+                }
+            )
             event_code = anchor.attrib['href'].rstrip('/').split('/')[-1]
             matches = sessions.get((event_code, time), [])
             if len(matches) == 1:
@@ -101,18 +108,34 @@ def extract(page, venue_code='PVPZ'):
                             continue
                         if show.get('isShowtimeVisible') is False:
                             continue
-                        title = event.get('EventTitle') or child.get('EventName', '').rsplit(' - ', 1)[0]
+                        title = (
+                            event.get('EventTitle')
+                            or child.get('EventName', '').rsplit(' - ', 1)[0]
+                        )
                         dimension = child.get('EventDimension', '')
                         title = title.replace(f'({dimension})', '').strip()
-                        embedded.append(dict(movie=title, certificate=child.get('EventCensor', ''),
-                            language=child.get('EventLanguage', ''), format=dimension,
-                            showtime=show.get('ShowTime', ''), labels=show.get('SessionSubTitleAcronym', ''),
-                            availability_color='', session_id=session, screen=show.get('ScreenName', ''),
-                            movie_url=f"{BASE}/movies/chennai/{child.get('EventUrl', '')}/{code}",
-                            booking_url=f'{BASE}/movies/chennai/seat-layout/{code}/{venue_code}/{session}/{day}'))
+                        embedded.append(
+                            dict(
+                                movie=title,
+                                certificate=child.get('EventCensor', ''),
+                                language=child.get('EventLanguage', ''),
+                                format=dimension,
+                                showtime=show.get('ShowTime', ''),
+                                labels=show.get('SessionSubTitleAcronym', ''),
+                                availability_color='',
+                                session_id=session,
+                                screen=show.get('ScreenName', ''),
+                                movie_url=f'{BASE}/movies/chennai/{child.get("EventUrl", "")}/{code}',
+                                booking_url=f'{BASE}/movies/chennai/seat-layout/{code}/{venue_code}/{session}/{day}',
+                            )
+                        )
     # Prefer session metadata where the DOM cannot distinguish same-time screens.
     structured_slots = {(r['movie_url'], r['showtime']) for r in embedded}
-    rows = [r for r in rows if r['session_id'] or (r['movie_url'], r['showtime']) not in structured_slots]
+    rows = [
+        r
+        for r in rows
+        if r['session_id'] or (r['movie_url'], r['showtime']) not in structured_slots
+    ]
     seen = {r['session_id'] for r in rows if r['session_id']}
     for row in embedded:
         if row['session_id'] not in seen:
@@ -137,14 +160,20 @@ def main():
         page = Fetcher.get(url, timeout=40)
         stem.with_suffix('.html').write_bytes(page.body)
         if page.status != 200:
-            raise SystemExit(f'HTTP {page.status}; saved response for inspection. No listings exported.')
+            raise SystemExit(
+                f'HTTP {page.status}; saved response for inspection. No listings exported.'
+            )
         if page.url.rstrip('/').split('/')[-1] != day.strftime('%Y%m%d'):
-            raise SystemExit(f'Requested date unavailable: redirected to {page.url}. No listings exported.')
+            raise SystemExit(
+                f'Requested date unavailable: redirected to {page.url}. No listings exported.'
+            )
     if VENUE not in page.get_all_text():
         raise SystemExit('Venue not found in response; no listings exported.')
     rows = extract(page)
     if not rows:
-        raise SystemExit('No showtimes found. Inspect the HTML: shows may be unavailable or markup may have changed.')
+        raise SystemExit(
+            'No showtimes found. Inspect the HTML: shows may be unavailable or markup may have changed.'
+        )
     for row in rows:
         row.update(date=day.isoformat(), venue=VENUE, venue_code='PVPZ')
     payload = {
@@ -154,14 +183,16 @@ def main():
         'note': 'Only shows present in this snapshot. Prices and seat counts are not extracted.',
         'showtimes': rows,
     }
-    stem.with_suffix('.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding='utf-8')
+    stem.with_suffix('.json').write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2), encoding='utf-8'
+    )
     with stem.with_suffix('.csv').open('w', newline='', encoding='utf-8-sig') as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
     print(f'Exported {len(rows)} showtimes to {stem}.json and .csv')
     for row in rows:
-        print(f"{row['movie']} | {row['language']} | {row['format']} | {row['showtime']}")
+        print(f'{row["movie"]} | {row["language"]} | {row["format"]} | {row["showtime"]}')
 
 
 if __name__ == '__main__':
