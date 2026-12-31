@@ -38,6 +38,10 @@ flowchart LR
 - **Resilient state**: Failed reads preserve the last good snapshot, and SQLite outboxes retain unsent Telegram alerts across retries.
 - **Network guards**: Process-isolated request deadlines and shared SQLite DNS/connectivity circuit breakers pause polling during outages and probe before resuming.
 
+### Why an Android phone instead of a cloud VM?
+
+BookMyShow’s WAF and bot protection routinely block requests from cloud datacenter IP ranges (GCP, AWS, Azure, etc.) and non-India IP addresses with HTTP `403` or challenge pages. Running the workers on an Android phone in India via Termux sends requests from a normal mobile or residential IP, avoiding datacenter IP blocks while keeping polling low-volume and read-only.
+
 ### Terminal preview
 
 Example output from a healthy run (counts vary with the venue schedule):
